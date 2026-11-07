@@ -9,6 +9,12 @@ PODMAN=podman
 MKSQUASHFS=mksquashfs
 GIT=git
 
+ifneq ("$(wildcard /sys/fs/selinux)","")
+	PODMAN_OUTVOL_MODE:=rw,z
+else
+	PODMAN_OUTVOL_MDOE:=rw
+endif
+
 all: $(SQUASHES)
 
 $(OUTPUT_BASE)-%.sfs: dist.%/index.html src.timestamp
@@ -27,7 +33,7 @@ dist.%/index.html: workspace.container src/.git/HEAD src.timestamp
 	[ -d dist.$* ] || mkdir dist.$*
 	$(PODMAN) run --rm \
 		-v $(CURDIR)/src:/mnt/src:O \
-		-v $(CURDIR)/dist.$*:/mnt/dist:rw -w /mnt/src \
+		-v $(CURDIR)/dist.$*:/mnt/dist:$(PODMAN_OUTVOL_MODE) -w /mnt/src \
 		-u node --userns keep-id:uid=1000 \
 		-e SOURCE_DATE_EPOCH=$(file < src.timestamp) \
 		$(file < workspace.container) sh -c \
