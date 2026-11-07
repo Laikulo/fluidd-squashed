@@ -37,7 +37,7 @@ dist.%/index.html: workspace.container src/.git/HEAD src.timestamp
 		-u node --userns keep-id:uid=1000 \
 		-e SOURCE_DATE_EPOCH=$(file < src.timestamp) \
 		$(file < workspace.container) sh -c \
-		'ln -sTf /mnt/dist /mnt/src/dist && pnpm ci && npm run build -- --base $(FLUIDD_BASE)'
+		'ln -sTf /mnt/dist /mnt/src/dist && pnpm ci && pnpm run build -- --base $(FLUIDD_BASE)'
 
 src.timestamp: src/.git/HEAD
 	$(GIT) --git-dir src/.git --work-tree src show --no-patch --format=%ct HEAD > $@
