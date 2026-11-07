@@ -37,7 +37,7 @@ src.timestamp: src/.git/HEAD
 	$(GIT) --git-dir src/.git --work-tree src show --no-patch --format=%ct HEAD > $@
 
 workspace.container: workspace/Dockerfile
-	$(PODMAN) build workspace --iidfile-raw=$@
+	$(PODMAN) build workspace --iidfile=$@
 
 
 src/.git/HEAD: upstream-ref
