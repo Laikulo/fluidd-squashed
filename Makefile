@@ -12,7 +12,7 @@ GIT=git
 ifneq ("$(wildcard /sys/fs/selinux)","")
 	PODMAN_OUTVOL_MODE:=rw,z
 else
-	PODMAN_OUTVOL_MDOE:=rw
+	PODMAN_OUTVOL_MODE:=rw
 endif
 
 all: $(SQUASHES)
@@ -47,4 +47,5 @@ workspace.container: workspace/Dockerfile
 
 
 src/.git/HEAD: upstream-ref
+	test -d src/.git && rm -rf src/ || true
 	$(GIT) clone --filter=blob:none https://github.com/fluidd-core/fluidd.git -b $(FLUIDD_VERSION) src
