@@ -1,5 +1,5 @@
 # Output artifacts
-/dist.*/
+/dist/
 /src/
 /workspace.container
 /src.timestamp
