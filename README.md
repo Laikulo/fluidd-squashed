@@ -37,6 +37,16 @@ Only full releases from upstream will be published here, they will be attached t
 
 The tags of these releases will point to the tool version that was used to build them, including an upstream-ref. This may not be the tooling used to create the github release itself.
 
+## Containers
+The squashes are also used to produce two containers.
+These containers are considered 'downstream' of the squashes.
+
+### `fluidd-htdocs` (htdocs.container.d)
+A data-only container with the contents of the squash.
+
+### `fluidd` (httpsrv.container.d)
+A simple http server (darkhttpd) with the fluid htdocs preloaded
+
 ## Release Cadence
 
 There is currently no offical timeline, but three business days after the upstream release (excluding vacation/holidays) is an aspirational goal.

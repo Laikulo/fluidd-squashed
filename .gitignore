@@ -1,6 +1,6 @@
 # Output artifacts
 /dist/
 /src/
-/workspace.container
+/*.container
 /src.timestamp
 /fluidd-*.sfs

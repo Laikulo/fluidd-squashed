@@ -7,6 +7,7 @@ SQUASHES = $(foreach s,$(TYPES),$(OUTPUT_BASE)-$s.sfs)
 
 PODMAN=podman
 MKSQUASHFS=mksquashfs
+SQFS2TAR=sqfs2tar
 GIT=git
 
 ifneq ("$(wildcard /sys/fs/selinux)","")
@@ -23,12 +24,18 @@ $(OUTPUT_BASE).sfs: dist/index.html src.timestamp
 		-all-time $(file < src.timestamp) \
 		-mkfs-time $(file < src.timestamp) \
 		-all-root \
-		-action 'chmod(ugo=rwX)@true' \
+		-action 'chmod(ugo=rX)@true' \
 		-noappend
 
 $(OUTPUT_BASE)-%.sfs: $(OUTPUT_BASE).sfs
 	ln -s $< $@
 
+
+%.container: %.container.d/Containerfile
+	$(PODMAN) build $*.container.d --iidfile=$@
+
+htdocs.container: $(OUTPUT_BASE).sfs
+	$(SQFS2TAR) $< | podman import - -m "Import fluidd $(FLUIDD_VERSION)" > $@
 
 dist/index.html: workspace.container src/.git/HEAD src.timestamp
 	[ -d dist ] || mkdir dist
@@ -42,9 +49,6 @@ dist/index.html: workspace.container src/.git/HEAD src.timestamp
 
 src.timestamp: src/.git/HEAD
 	$(GIT) --git-dir src/.git --work-tree src show --no-patch --format=%ct HEAD > $@
-
-workspace.container: workspace/Dockerfile
-	$(PODMAN) build workspace --iidfile=$@
 
 
 src/.git/HEAD: upstream-ref

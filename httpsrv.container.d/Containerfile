@@ -1,0 +1,5 @@
+FROM ghcr.io/laikulo/darkhttpd:latest
+ARG FLUIDD_VERSION=1.39.0
+COPY --link --from=ghcr.io/laikulo/fluidd-htdocs:v${FLUIDD_VERSION} / /htdocs
+USER 1000
+CMD [ "/htdocs" ]
