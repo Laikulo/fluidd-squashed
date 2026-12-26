@@ -41,6 +41,7 @@ dist/index.html: workspace.container src/.git/HEAD src.timestamp
 	[ -d dist ] || mkdir dist
 	$(PODMAN) run --rm \
 		-v $(CURDIR)/src:/mnt/src:O \
+		-v $(CURDIR)/cache/pnpm-store:/mnt/pnpm-store:$(PODMAN_OUTVOL_MODE) -e PNPM_CONFIG_STORE_DIR=/mnt/pnpm-store \
 		-v $(CURDIR)/dist:/mnt/dist:$(PODMAN_OUTVOL_MODE) -w /mnt/src \
 		-u node --userns keep-id:uid=1000 \
 		-e SOURCE_DATE_EPOCH=$(file < src.timestamp) \
@@ -54,3 +55,10 @@ src.timestamp: src/.git/HEAD
 src/.git/HEAD: upstream-ref
 	test -d src/.git && rm -rf src/ || true
 	$(GIT) clone --filter=blob:none https://github.com/fluidd-core/fluidd.git -b $(FLUIDD_VERSION) src
+
+clean:
+	rm -f $(SQUASHES) $(OUTPUT_BASE).sfs src.timestamp workspace.container
+	rm -rf dist
+
+distclean: clean
+	rm -rf cache/pnpm-store/v*
